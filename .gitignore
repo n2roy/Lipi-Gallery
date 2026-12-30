@@ -1,0 +1,13 @@
+/target
+/codecs
+/dist
+*.db
+*.db-wal
+*.db-shm
+*.exe
+*.dll
+*.pdb
+*.log
+Thumbs.db
+Icon/*_converted.*
+

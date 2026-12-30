@@ -1,0 +1,49 @@
+[workspace]
+members = [".", "thumb_handler"]
+default-members = ["."]
+
+[package]
+name = "Lipi-Gallery"
+version = "0.1.0"
+edition = "2024"
+description = "Fast, low-memory Google Photos–style image and video gallery for Windows"
+
+[build-dependencies]
+winresource = "0.1.34"
+
+[dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "links", "system_fonts", "wgpu"] }
+egui = "0.38.1"
+rusqlite = { version = "0.44.0", default-features = false, features = ["bundled", "cache"] }
+image = { version = "0.25.10", default-features = false, features = ["bmp", "dds", "ff", "gif", "hdr", "ico", "jpeg", "png", "pnm", "qoi", "rayon", "tga", "tiff", "webp"] }
+kamadak-exif = "0.6.2"
+notify = { version = "9.0.1", default-features = false, features = ["crossbeam-channel"] }
+rfd = "0.18.0"
+cpal = "0.18.2"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+chrono = { version = "0.4.46", features = ["serde"] }
+crossbeam-channel = "0.5.17"
+parking_lot = "0.13.0"
+lru = "0.19.2"
+trash = { version = "5.4.2", default-features = false, features = ["coinit_apartmentthreaded"] }
+arboard = "3.7.0"
+open = "5.4.5"
+directories = "6.0.0"
+walkdir = "3.1.1"
+raw-window-handle = "0.6"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.101.0", features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
