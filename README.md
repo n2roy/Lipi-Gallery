@@ -100,22 +100,36 @@ The installer includes:
 ### Prerequisites
 - **Windows 10 / 11** (x64)
 - **Rust** stable toolchain (`x86_64-pc-windows-msvc`) — install via [rustup.rs](https://rustup.rs/)
-- **FFmpeg** (optional, required for HEIC/HEIF/AVIF/RAW decoding & encoding, video playback, and video editing):
-  - `ffmpeg.exe` and `ffprobe.exe` are excluded from git due to GitHub's 100 MB file-size limit.
-  - Download an FFmpeg Windows build (e.g. from [gyan.dev](https://www.gyan.dev/ffmpeg/builds/)) and place `ffmpeg.exe` and `ffprobe.exe` inside a `codecs/` folder next to the repo root (or `target/release/codecs/`, or anywhere on your `PATH`).
 
-### Clone, Test & Run
+### Codecs Setup (Required for HEIC/HEIF/AVIF, RAW & Video)
+> **Note:** `codecs/ffmpeg.exe` and `codecs/ffprobe.exe` are ~110 MB each, so they exceed GitHub's 100 MB file-size limit and are **not** stored in git. (The [Windows installer](https://github.com/n2roy/Lipi-Gallery/releases/latest) already bundles them.)
+
+After cloning, run the automatic setup script (downloads the official [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) FFmpeg essentials archive, verifies its SHA-256 checksum, extracts only `ffmpeg.exe` and `ffprobe.exe` into `codecs/`, and cleans up):
 
 ```powershell
 git clone https://github.com/n2roy/Lipi-Gallery.git
 cd Lipi-Gallery
 
-# Run unit & integration tests
+# 1. Automatically download & verify FFmpeg codecs into codecs\
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-codecs.ps1
+
+# 2. Run unit & integration tests
 cargo test
 
-# Run the app in release mode
+# 3. Run the app in release mode
 cargo run --release
 ```
+
+**Or auto-fetch during build in one step:**
+
+```powershell
+$env:LIPI_AUTO_FETCH_CODECS = "1"
+cargo run --release
+```
+
+If you build without `codecs/ffmpeg.exe` or FFmpeg on `PATH`, `build.rs` prints a reminder warning with the exact setup command. Standard formats (`JPG`, `PNG`, `GIF`, `BMP`, `TIFF`, lossless `WebP`, `ICO`) still work purely in Rust without FFmpeg.
+
+> **For AI coding assistants & IDEs:** To run or test this repository completely from a fresh clone, execute `powershell -ExecutionPolicy Bypass -File .\scripts\setup-codecs.ps1` (or set `LIPI_AUTO_FETCH_CODECS=1`) before running `cargo test` or `cargo run --release`.
 
 ### Build the Workspace & NSIS Installer (Optional)
 
@@ -123,7 +137,10 @@ cargo run --release
 # Builds Lipi-Gallery.exe and lipi_thumb_handler.dll
 cargo build --release --workspace
 
-# Copy ffmpeg.exe & ffprobe.exe into target\release\codecs\ first, then compile with NSIS:
+# Stage FFmpeg codecs into target\release\codecs\ for the installer
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-codecs.ps1 -CopyToRelease
+
+# Compile the installer with NSIS
 & "C:\Program Files (x86)\NSIS\makensis.exe" installer\Lipi-Gallery.nsi
 ```
 
@@ -155,6 +172,9 @@ Lipi-Gallery/
 │   ├── models.rs        # Core data structures and formatting helpers
 │   └── tests.rs         # Unit & integration tests
 ├── thumb_handler/       # Standalone pure-Rust COM IThumbnailProvider DLL crate
+├── codecs/              # Placeholder README; setup-codecs.ps1 downloads ffmpeg/ffprobe here
+├── scripts/
+│   └── setup-codecs.ps1 # Auto-downloads & SHA-256 verifies FFmpeg 9.1 into codecs/
 ├── assets/              # Optimized app.ico & icon_128.png
 ├── Icon/                # App icon source & Preview.jpg
 ├── installer/           # NSIS Modern UI 2 installer script (Lipi-Gallery.nsi)

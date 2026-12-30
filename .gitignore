@@ -1,5 +1,6 @@
 /target
-/codecs
+/codecs/*
+!/codecs/README.md
 /dist
 *.db
 *.db-wal
